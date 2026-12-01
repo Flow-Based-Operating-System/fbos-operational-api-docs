@@ -1,0 +1,397 @@
+openapi: 3.1.0
+info:
+  title: FBOS Agrolucha Profit Plus API
+  version: 1.0.0-draft
+  description: |
+    Draft read-only integration contract. It does not represent a deployed API.
+    CSV and XML expose exactly the approved seven Profit fields.
+servers:
+  - url: https://api.fbos.org/v1/tenants/agrolucha/workspaces/flota
+security:
+  - oauth2ClientCredentials:
+      - profit.records.read
+tags:
+  - name: Profit records
+  - name: Profit contract
+  - name: Profit synchronization
+paths:
+  /integrations/profit/records:
+    get:
+      tags: [Profit records]
+      operationId: listProfitRecords
+      summary: List eligible Profit rows
+      parameters:
+        - $ref: '#/components/parameters/UpdatedSince'
+        - $ref: '#/components/parameters/UpdatedBefore'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/ActionId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ValidationProfile'
+      responses:
+        '200':
+          description: Eligible records in the requested representation
+          headers:
+            X-Request-Id:
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProfitRecordPage'}
+            text/csv:
+              schema: {type: string}
+              example: "descrip,rif,co_art,art_des,co_alma,total_art,coment_reng\r\nMantenimiento ficticio,J000000000,SERVICIOS,Servicio ficticio,,1,FBOS-DEMO-001\r\n"
+            application/xml:
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '500': {$ref: '#/components/responses/InternalError'}
+
+  /integrations/profit/records/{id}:
+    get:
+      tags: [Profit records]
+      operationId: getProfitRecord
+      summary: Get one stable Profit row
+      parameters:
+        - $ref: '#/components/parameters/RecordId'
+        - $ref: '#/components/parameters/ValidationProfile'
+      responses:
+        '200':
+          description: Profit record
+          headers:
+            ETag:
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProfitRecord'}
+            text/csv:
+              schema: {type: string}
+            application/xml:
+              schema: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /integrations/profit/schema:
+    get:
+      tags: [Profit contract]
+      operationId: getProfitSchema
+      summary: Get the active seven-field contract
+      security:
+        - oauth2ClientCredentials: [profit.schema.read]
+      responses:
+        '200':
+          description: Contract metadata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProfitSchema'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /integrations/profit/records/{id}/validation:
+    get:
+      tags: [Profit contract]
+      operationId: getProfitRecordValidation
+      summary: Explain record eligibility and validation
+      security:
+        - oauth2ClientCredentials: [profit.validation.read]
+      parameters:
+        - $ref: '#/components/parameters/RecordId'
+        - $ref: '#/components/parameters/ValidationProfile'
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ValidationResult'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /integrations/profit/records/{id}/acknowledgements:
+    post:
+      tags: [Profit synchronization]
+      operationId: acknowledgeProfitRecord
+      summary: Record an idempotent external processing outcome
+      security:
+        - oauth2ClientCredentials: [profit.ack.write]
+      parameters:
+        - $ref: '#/components/parameters/RecordId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, minLength: 16, maxLength: 128}
+        - name: If-Match
+          in: header
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AcknowledgementRequest'}
+      responses:
+        '200':
+          description: Existing idempotent acknowledgement
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Acknowledgement'}
+        '201':
+          description: Acknowledgement created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Acknowledgement'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/UnprocessableEntity'}
+
+  /integrations/profit/sync-status:
+    get:
+      tags: [Profit synchronization]
+      operationId: getProfitSyncStatus
+      summary: Get consumer synchronization status
+      security:
+        - oauth2ClientCredentials: [profit.status.read]
+      responses:
+        '200':
+          description: Synchronization status for the authenticated client
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SyncStatus'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+components:
+  securitySchemes:
+    oauth2ClientCredentials:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.fbos.org/oauth2/token
+          scopes:
+            profit.records.read: Read eligible Profit rows
+            profit.schema.read: Read the Profit contract
+            profit.validation.read: Read row validation details
+            profit.ack.write: Create acknowledgements
+            profit.status.read: Read synchronization status
+
+  parameters:
+    RecordId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, minLength: 1, maxLength: 160}
+    UpdatedSince:
+      name: updated_since
+      in: query
+      schema: {type: string, format: date-time}
+    UpdatedBefore:
+      name: updated_before
+      in: query
+      schema: {type: string, format: date-time}
+    Status:
+      name: status
+      in: query
+      schema:
+        type: string
+        enum: [ready, acknowledged, rejected, withdrawn]
+    ActionId:
+      name: action_id
+      in: query
+      schema: {type: string}
+    Cursor:
+      name: cursor
+      in: query
+      schema: {type: string}
+    Limit:
+      name: limit
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 200, default: 100}
+    ValidationProfile:
+      name: validation_profile
+      in: query
+      schema:
+        type: string
+        enum: [review-v1, profit-import-v1]
+        default: review-v1
+
+  schemas:
+    ProfitFields:
+      type: object
+      required: [descrip, rif, co_art, art_des, co_alma, total_art, coment_reng]
+      additionalProperties: false
+      properties:
+        descrip: {type: string, minLength: 1}
+        rif: {type: string, minLength: 1}
+        co_art: {type: string, enum: [SERVICIOS, SUMINISTROS]}
+        art_des: {type: string, minLength: 1}
+        co_alma: {type: string, description: Empty until the official warehouse catalogue is homologated}
+        total_art: {type: number, exclusiveMinimum: 0}
+        coment_reng: {type: string, minLength: 1}
+
+    ProfitRecord:
+      type: object
+      required: [record_id, action_id, line_id, content_version, status, updated_at, profit]
+      additionalProperties: false
+      properties:
+        record_id: {type: string}
+        action_id: {type: string}
+        line_id: {type: string}
+        content_version: {type: integer, minimum: 1}
+        status: {type: string, enum: [ready, acknowledged, rejected, withdrawn]}
+        updated_at: {type: string, format: date-time}
+        profit: {$ref: '#/components/schemas/ProfitFields'}
+
+    ProfitRecordPage:
+      type: object
+      required: [contract_version, validation_profile, items, next_cursor, watermark]
+      properties:
+        contract_version: {type: string}
+        validation_profile: {type: string}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ProfitRecord'}
+        next_cursor: {type: [string, 'null']}
+        watermark: {type: string, format: date-time}
+
+    ProfitSchema:
+      type: object
+      required: [contract_version, fields, formats, validation_profiles]
+      properties:
+        contract_version: {type: string}
+        fields:
+          type: array
+          prefixItems:
+            - {const: descrip}
+            - {const: rif}
+            - {const: co_art}
+            - {const: art_des}
+            - {const: co_alma}
+            - {const: total_art}
+            - {const: coment_reng}
+          minItems: 7
+          maxItems: 7
+        formats:
+          type: array
+          items: {enum: [application/json, text/csv, application/xml]}
+        validation_profiles:
+          type: array
+          items: {type: string}
+
+    ValidationIssue:
+      type: object
+      required: [severity, field, code, message]
+      properties:
+        severity: {enum: [error, warning]}
+        field: {type: string}
+        code: {type: string}
+        message: {type: string}
+
+    ValidationResult:
+      type: object
+      required: [record_id, profile, eligible, issues]
+      properties:
+        record_id: {type: string}
+        profile: {type: string}
+        eligible: {type: boolean}
+        issues:
+          type: array
+          items: {$ref: '#/components/schemas/ValidationIssue'}
+
+    AcknowledgementRequest:
+      type: object
+      required: [content_version, status, processed_at]
+      additionalProperties: false
+      properties:
+        content_version: {type: integer, minimum: 1}
+        status: {enum: [accepted, rejected]}
+        external_reference: {type: string, maxLength: 200}
+        processed_at: {type: string, format: date-time}
+        message: {type: string, maxLength: 1000}
+        errors:
+          type: array
+          items:
+            type: object
+            required: [code, message]
+            properties:
+              code: {type: string}
+              field: {type: string}
+              message: {type: string}
+
+    Acknowledgement:
+      allOf:
+        - $ref: '#/components/schemas/AcknowledgementRequest'
+        - type: object
+          required: [acknowledgement_id, record_id, created_at]
+          properties:
+            acknowledgement_id: {type: string}
+            record_id: {type: string}
+            created_at: {type: string, format: date-time}
+
+    SyncStatus:
+      type: object
+      required: [contract_version, server_time, current_watermark, ready_count]
+      properties:
+        contract_version: {type: string}
+        server_time: {type: string, format: date-time}
+        current_watermark: {type: string, format: date-time}
+        last_acknowledged_at: {type: [string, 'null'], format: date-time}
+        ready_count: {type: integer, minimum: 0}
+        rejected_count: {type: integer, minimum: 0}
+
+    Problem:
+      type: object
+      required: [type, title, status, code, detail, request_id]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        status: {type: integer}
+        code: {type: string}
+        detail: {type: string}
+        instance: {type: string}
+        request_id: {type: string}
+
+  responses:
+    BadRequest:
+      description: Invalid filter or cursor
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Unauthorized:
+      description: Missing or invalid token
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Forbidden:
+      description: Scope, tenant, or workspace denied
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    NotFound:
+      description: Record not found or not visible
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Conflict:
+      description: Idempotency or content version conflict
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    UnprocessableEntity:
+      description: Request failed semantic validation
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    TooManyRequests:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema: {type: integer}
+    InternalError:
+      description: Unexpected server failure
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fbos.org/v1/agrolucha/profit-record.schema.json",
+  "title": "FBOS Agrolucha Profit Plus Record",
+  "description": "Draft JSON envelope for one Profit Plus row. The profit object preserves the approved seven-field contract.",
+  "type": "object",
+  "required": [
+    "record_id",
+    "action_id",
+    "line_id",
+    "content_version",
+    "status",
+    "updated_at",
+    "profit"
+  ],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1, "maxLength": 160},
+    "action_id": {"type": "string", "minLength": 1, "maxLength": 120},
+    "line_id": {"type": "string", "minLength": 1, "maxLength": 120},
+    "content_version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["ready", "acknowledged", "rejected", "withdrawn"]},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "profit": {
+      "type": "object",
+      "required": [
+        "descrip",
+        "rif",
+        "co_art",
+        "art_des",
+        "co_alma",
+        "total_art",
+        "coment_reng"
+      ],
+      "properties": {
+        "descrip": {"type": "string", "minLength": 1},
+        "rif": {"type": "string", "minLength": 1},
+        "co_art": {"enum": ["SERVICIOS", "SUMINISTROS"]},
+        "art_des": {"type": "string", "minLength": 1},
+        "co_alma": {"type": "string"},
+        "total_art": {"type": "number", "exclusiveMinimum": 0},
+        "coment_reng": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"co_art": {"const": "SERVICIOS"}}},
+          "then": {"properties": {"total_art": {"const": 1}}}
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

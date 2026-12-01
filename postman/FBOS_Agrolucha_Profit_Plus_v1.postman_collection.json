@@ -1,0 +1,142 @@
+{
+  "info": {
+    "_postman_id": "1c3f5f87-5fb8-4dc4-b9d5-22ad8e06f001",
+    "name": "FBOS Agrolucha - Profit Plus REST API v1.0 (Draft)",
+    "description": "Draft collection. Uses synthetic variables and contains no credentials or operational data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {"key": "token", "value": "{{accessToken}}", "type": "string"}
+    ]
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "https://api.fbos.org/v1/tenants/agrolucha/workspaces/flota"},
+    {"key": "tokenUrl", "value": "https://auth.fbos.org/oauth2/token"},
+    {"key": "accessToken", "value": ""},
+    {"key": "clientId", "value": ""},
+    {"key": "clientSecret", "value": ""},
+    {"key": "recordId", "value": "prf_demo_record_001"},
+    {"key": "recordEtag", "value": "\"record-version-1\""},
+    {"key": "updatedSince", "value": "2026-12-01T00:00:00Z"},
+    {"key": "idempotencyKey", "value": "ack-demo-unique-key-0001"}
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Client Credentials Token",
+          "auth": {"type": "noauth"},
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/x-www-form-urlencoded"}],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {"key": "grant_type", "value": "client_credentials", "type": "text"},
+                {"key": "client_id", "value": "{{clientId}}", "type": "text"},
+                {"key": "client_secret", "value": "{{clientSecret}}", "type": "text"},
+                {"key": "scope", "value": "profit.records.read profit.schema.read profit.validation.read profit.ack.write profit.status.read", "type": "text"}
+              ]
+            },
+            "url": "{{tokenUrl}}",
+            "description": "Target OAuth flow. Do not save real secrets in a shared collection."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profit Records",
+      "item": [
+        {
+          "name": "List Records - JSON",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": {
+              "raw": "{{baseUrl}}/integrations/profit/records?updated_since={{updatedSince}}&limit=100&validation_profile=review-v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["integrations", "profit", "records"],
+              "query": [
+                {"key": "updated_since", "value": "{{updatedSince}}"},
+                {"key": "limit", "value": "100"},
+                {"key": "validation_profile", "value": "review-v1"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Records - CSV",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "text/csv"}],
+            "url": "{{baseUrl}}/integrations/profit/records?updated_since={{updatedSince}}&limit=100&validation_profile=review-v1"
+          }
+        },
+        {
+          "name": "List Records - XML",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/xml"}],
+            "url": "{{baseUrl}}/integrations/profit/records?updated_since={{updatedSince}}&limit=100&validation_profile=review-v1"
+          }
+        },
+        {
+          "name": "Get Record",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{baseUrl}}/integrations/profit/records/{{recordId}}?validation_profile=review-v1"
+          }
+        },
+        {
+          "name": "Get Record Validation",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{baseUrl}}/integrations/profit/records/{{recordId}}/validation?validation_profile=review-v1"
+          }
+        },
+        {
+          "name": "Acknowledge Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{idempotencyKey}}"},
+              {"key": "If-Match", "value": "{{recordEtag}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content_version\": 1,\n  \"status\": \"accepted\",\n  \"external_reference\": \"PROFIT-DEMO-001\",\n  \"processed_at\": \"2026-12-01T18:30:00Z\",\n  \"message\": \"Synthetic record accepted\"\n}"
+            },
+            "url": "{{baseUrl}}/integrations/profit/records/{{recordId}}/acknowledgements"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contract and Status",
+      "item": [
+        {
+          "name": "Get Schema",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{baseUrl}}/integrations/profit/schema"
+          }
+        },
+        {
+          "name": "Get Sync Status",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{baseUrl}}/integrations/profit/sync-status"
+          }
+        }
+      ]
+    }
+  ]
+}
