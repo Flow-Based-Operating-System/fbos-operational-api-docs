@@ -15,18 +15,33 @@ export async function authenticate(request, env, requiredScope) {
   if (!assertion || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return authError(401, "invalid_access_assertion");
   const claims = await verifyAccessJwt(assertion, env).catch(() => null);
   if (!claims) return authError(401, "invalid_access_assertion");
-  const clientId = String(claims.sub || claims.common_name || "").trim();
-  const configured = parseClientScopes(env.ACCESS_CLIENT_SCOPES_JSON);
-  const grant = configured[clientId] || {};
-  const scopes = new Set(Array.isArray(grant) ? grant : grant.scopes || []);
-  if (!clientId || !scopes.has(requiredScope)) return authError(403, "insufficient_scope");
+  const grant = selectAccessGrant(claims, parseClientScopes(env.ACCESS_CLIENT_SCOPES_JSON));
+  const scopes = new Set(grant?.scopes || []);
+  if (!grant || !scopes.has(requiredScope)) return authError(403, "insufficient_scope");
   return {
     ok: true,
     principal: {
-      clientId,
+      clientId: grant.id,
       scopes,
       tenantIds: Array.isArray(grant.tenant_ids) ? grant.tenant_ids : [],
       workspaceIds: Array.isArray(grant.workspace_ids) ? grant.workspace_ids : []
+    }
+  };
+}
+
+export async function inspectAccessAssertion(request, env) {
+  if (env.AUTH_MODE !== "cloudflare-access") return authError(503, "auth_not_configured");
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (!assertion || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return authError(401, "invalid_access_assertion");
+  const claims = await verifyAccessJwt(assertion, env).catch(() => null);
+  if (!claims) return authError(401, "invalid_access_assertion");
+  return {
+    ok: true,
+    claims: {
+      sub: safeClaim(claims.sub),
+      common_name: safeClaim(claims.common_name),
+      type: safeClaim(claims.type),
+      claim_keys: Object.keys(claims).sort()
     }
   };
 }
@@ -69,10 +84,24 @@ async function accessKey(team, kid) {
 function parseClientScopes(value) {
   try {
     const parsed = JSON.parse(value || "{}");
-    return parsed && typeof parsed === "object" ? parsed : {};
+    return parsed && typeof parsed === "object" ? parsed : { principals: [] };
   } catch {
-    return {};
+    return { principals: [] };
   }
+}
+
+export function selectAccessGrant(claims, configured) {
+  const principals = Array.isArray(configured.principals) ? configured.principals : [];
+  for (const principal of principals) {
+    if (!principal || !new Set(["sub", "common_name"]).has(principal.claim)) continue;
+    if (!principal.id || !principal.value || safeClaim(claims[principal.claim]) !== String(principal.value)) continue;
+    return principal;
+  }
+  return null;
+}
+
+function safeClaim(value) {
+  return typeof value === "string" ? value.trim() : "";
 }
 
 function bearer(request) {

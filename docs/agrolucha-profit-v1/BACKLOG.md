@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Preservar evidencia de validación documental | Contrato trazable al paquete aprobado | Custodia privada de los cuatro archivos | Resultado 5 incidencias/8 renglones documentado sin publicar datos |
 | Aprobar política de elegibilidad | Regla explícita de cuándo exportar | Product Owner/Agrolucha | Estado/condición documentada y probada |
-| Implementar autenticación M2M | Cloudflare Access Service Tokens en staging | Access application y secretos | Aserción validada, scopes y aislamiento |
+| Implementar autenticación M2M | Cloudflare Access Service Tokens en staging | Completado en Phase 3 | Aserción validada, grant explícito, scope de lectura y aislamiento remoto verificados |
 | Crear modelo de renglón | IDs y versiones estables | D1 migration aditiva | Sin duplicados y con concurrencia segura |
 | Implementar adaptador Profit | Transformación de siete campos | Modelo de renglón | No inferencias ni valores inventados |
 | Implementar `/records` y `/{id}` | Lectura JSON paginada | Core API + adaptador | Implementado localmente; cursor estable e incremental |

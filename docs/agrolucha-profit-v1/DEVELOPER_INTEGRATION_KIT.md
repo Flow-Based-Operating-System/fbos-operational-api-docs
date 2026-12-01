@@ -10,14 +10,14 @@
 
 ## Autenticación
 
-El ambiente utilizará Cloudflare Access Service Tokens:
+El ambiente utiliza Cloudflare Access Service Tokens:
 
 ```text
 CF-Access-Client-Id: <entregado por canal seguro>
 CF-Access-Client-Secret: <entregado por canal seguro>
 ```
 
-La configuración del token está pendiente de un administrador Zero Trust. Ninguna credencial se distribuye en GitHub o en este kit.
+Las credenciales se entregan mediante un canal seguro y nunca se distribuyen en GitHub ni se guardan en la colección Postman compartida. El token externo tiene alcance exclusivo de lectura para `agrolucha/flota`.
 
 ## Endpoints P0
 
@@ -25,7 +25,7 @@ La configuración del token está pendiente de un administrador Zero Trust. Ning
 |---|---|---|
 | GET | `/v1/tenants/agrolucha/workspaces/flota/integrations/profit/records` | Listado incremental |
 | GET | `/v1/tenants/agrolucha/workspaces/flota/integrations/profit/records/{id}` | Detalle estable de un renglón |
-| POST | `/v1/tenants/agrolucha/workspaces/flota/integrations/profit/records/{id}/acknowledgements` | Acuse opcional e idempotente |
+| POST | `/v1/tenants/agrolucha/workspaces/flota/integrations/profit/records/{id}/acknowledgements` | Disponible en el API, pero denegado al consumidor externo de solo lectura |
 
 El consumo de registros no requiere enviar acknowledgements.
 
@@ -52,7 +52,7 @@ La deduplicación se realiza por `(record_id, content_version)`. Un mismo `recor
 | `total_art` | Servicios=`1`; suministros=cantidad real positiva |
 | `coment_reng` | Referencia trazable a FBOS |
 
-## Acknowledgement opcional
+## Acknowledgement opcional y restringido
 
 ```http
 POST /v1/tenants/agrolucha/workspaces/flota/integrations/profit/records/{id}/acknowledgements
@@ -61,7 +61,7 @@ If-Match: "<record_id>:<content_version>"
 Content-Type: application/json
 ```
 
-Un reintento idéntico devuelve el mismo resultado. HTTP 412 indica que `If-Match` está obsoleto; se debe releer el registro.
+Un reintento idéntico devuelve el mismo resultado. HTTP 412 indica que `If-Match` está obsoleto; se debe releer el registro. Esta operación requiere una credencial separada con `profit.ack.write`; el Service Token externo de Agrolucha recibe HTTP 403.
 
 ## Errores principales
 
@@ -83,6 +83,7 @@ Un reintento idéntico devuelve el mismo resultado. HTTP 412 indica que `If-Matc
 - no homologado para importación definitiva;
 - no existe conexión con Agrolucha operacional;
 - endpoints P1 `/schema`, `/validation` y `/sync-status` no están habilitados;
-- autenticación válida pendiente de finalizar por un administrador Zero Trust.
+- Access y la lectura M2M están activos y verificados;
+- acknowledgements no están autorizados para la credencial externa de solo lectura.
 
 Artefactos: [OpenAPI](../../openapi/agrolucha-profit-plus-v1.yaml) y [Postman](../../postman/FBOS_Agrolucha_Profit_Plus_v1.postman_collection.json).

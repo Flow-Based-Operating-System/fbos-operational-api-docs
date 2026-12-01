@@ -9,7 +9,9 @@ CF-Access-Client-Id: <identificador no secreto>
 CF-Access-Client-Secret: <secreto administrado fuera de Git>
 ```
 
-Cloudflare Access valida el service token y entrega al Worker una aserción firmada en `Cf-Access-Jwt-Assertion`. El Worker valida firma RS256, issuer, audience y expiración; después aplica grants propios por `client_id`, tenant, workspace y scope.
+Cloudflare Access valida el service token y entrega al Worker una aserción firmada en `Cf-Access-Jwt-Assertion`. El Worker valida firma RS256, issuer, audience y expiración; después aplica grants propios por principal, tenant, workspace y scope.
+
+La verificación remota de staging confirmó que el identificador estable del Service Token está en el claim `common_name`. El Worker no aplica fallback implícito entre `sub` y `common_name`: cada grant declara expresamente el claim que debe coincidir.
 
 ## Credenciales
 
@@ -35,13 +37,19 @@ No existe scope de escritura sobre incidencias de Agrolucha.
 
 ```json
 {
-  "synthetic-client-id": {
-    "scopes": ["profit.records.read", "profit.ack.write"],
+  "version": 1,
+  "principals": [{
+    "id": "agrolucha-profit-readonly",
+    "claim": "common_name",
+    "value": "<identificador entregado por canal seguro>",
+    "scopes": ["profit.records.read"],
     "tenant_ids": ["agrolucha"],
     "workspace_ids": ["flota"]
-  }
+  }]
 }
 ```
+
+El consumidor externo de staging tiene únicamente `profit.records.read`. `profit.ack.write` requiere otra credencial interna independiente y no está incluido en el token entregado a Agrolucha.
 
 ## Controles
 

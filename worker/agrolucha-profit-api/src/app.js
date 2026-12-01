@@ -1,4 +1,4 @@
-import { authenticate } from "./auth.js";
+import { authenticate, inspectAccessAssertion } from "./auth.js";
 import { decodeCursor, encodeCursor, CursorError } from "./cursor.js";
 import { ACTIVE_LIFECYCLE, LIFECYCLE_STATUSES, VALIDATION_PROFILES, isImportEligible, publicRecord } from "./domain.js";
 import { D1Repository } from "./d1-repository.js";
@@ -20,6 +20,12 @@ export function createApp(dependencies = {}) {
       const url = new URL(request.url);
       if (url.pathname === "/health" || url.pathname === "/") {
         return json({ status: "ok", service: "fbos-integration-api", environment: env.ENVIRONMENT || "unknown", contract_version: CONTRACT_VERSION });
+      }
+      if (url.pathname === "/__access-diagnostic") {
+        if (env.ENABLE_ACCESS_DIAGNOSTICS !== "true") return problem(404, "not_found", "Route not found.", request, requestId);
+        const inspection = await inspectAccessAssertion(request, env);
+        if (!inspection.ok) return problem(inspection.status, inspection.code, "Authentication failed.", request, requestId);
+        return json({ authenticated: true, ...inspection.claims }, 200, { "Cache-Control": "no-store", "X-Request-Id": requestId });
       }
 
       const match = url.pathname.match(/^\/v1\/tenants\/([^/]+)\/workspaces\/([^/]+)\/integrations\/profit(\/.*)?$/u);

@@ -240,6 +240,8 @@ La negociación de formato usa `Accept`:
 - [Política de elegibilidad propuesta](ELIGIBILITY_POLICY.md)
 - [Diseño de proyección operacional](SOURCE_PROJECTION_DESIGN.md)
 - [Developer Integration Kit](DEVELOPER_INTEGRATION_KIT.md)
+- [Quick Start para Jonathan](QUICK_START_JONATHAN.md)
+- [Informe de seguridad Phase 3](SECURITY_REPORT_PHASE_3.md)
 - [Reporte de deployment staging](STAGING_DEPLOYMENT_REPORT.md)
 - [OpenAPI 3.1](../../openapi/agrolucha-profit-plus-v1.yaml)
 - [JSON Schema](../../schemas/agrolucha-profit-record-v1.schema.json)
@@ -253,6 +255,6 @@ La negociación de formato usa `Accept`:
 4. Recibir el catálogo oficial vehículo→`co_alma` y decidir cuándo se vuelve obligatorio.
 5. Confirmar convenciones finales de XML con el importador Profit, no solo well-formedness.
 6. Confirmar si suministros aceptan cantidades decimales o solo enteras.
-7. Definir propietario del cliente OAuth y procedimiento de rotación.
+7. Definir responsable y calendario de rotación del Service Token de staging.
 
 Los puntos 2–6 son pendientes de homologación de datos o negocio. No bloquean el diseño técnico de autenticación, paginación, auditoría, acuses o serialización.

@@ -5,8 +5,9 @@ compatibility_date = "2026-11-01"
 [vars]
 ENVIRONMENT = "staging"
 AUTH_MODE = "cloudflare-access"
-ACCESS_TEAM_DOMAIN = "REPLACE_IN_STAGING_CONFIGURATION"
-ACCESS_AUD = "REPLACE_IN_STAGING_CONFIGURATION"
+ACCESS_TEAM_DOMAIN = "fbos-zero.cloudflareaccess.com"
+ACCESS_AUD = "3585a637e7c0c0b33f9bc9567a413900fc6d989d031a93bdba02f63e6f99fa5d"
+ENABLE_ACCESS_DIAGNOSTICS = "false"
 RATE_LIMIT_PER_MINUTE = "120"
 
 [[d1_databases]]
@@ -16,3 +17,4 @@ database_id = "eab762e3-c813-4f66-9857-e9382a6a43e2"
 
 # Required secrets, configured remotely and never committed:
 # CURSOR_SIGNING_KEY
+# ACCESS_CLIENT_SCOPES_JSON

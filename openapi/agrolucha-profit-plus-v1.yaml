@@ -3,13 +3,13 @@ info:
   title: FBOS Agrolucha Profit Plus API
   version: 1.0.0-draft
   description: |
-    Draft read-only integration contract. It does not represent a deployed API.
+    Draft read-only integration contract deployed in staging with synthetic data.
     CSV and XML expose exactly the approved seven Profit fields.
     The review-v1 profile is for technical review only and MUST NOT be used as
     authorization for a production Profit import.
 servers:
   - url: https://fbos-integration-api-staging.colinisaunders.workers.dev/v1/tenants/agrolucha/workspaces/flota
-    description: Staging with synthetic fixtures; Access provisioning pending
+    description: Staging with synthetic fixtures; Cloudflare Access M2M enabled
   - url: https://api.fbos.org/v1/tenants/agrolucha/workspaces/flota
     description: Target production URL; not deployed
 security:

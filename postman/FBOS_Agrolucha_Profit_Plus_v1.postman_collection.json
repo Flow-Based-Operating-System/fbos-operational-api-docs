@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "1c3f5f87-5fb8-4dc4-b9d5-22ad8e06f001",
     "name": "FBOS Agrolucha - Profit Plus REST API v1.0 (Draft)",
-    "description": "Draft collection. Uses synthetic variables and contains no credentials or operational data.",
+    "description": "Staging P0 collection. Uses synthetic data and contains no credentials. The external Service Token is read-only; acknowledgements require separate internal write credentials.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {"type": "noauth"},
@@ -10,6 +10,8 @@
     {"key": "baseUrl", "value": "https://fbos-integration-api-staging.colinisaunders.workers.dev/v1/tenants/agrolucha/workspaces/flota"},
     {"key": "cfAccessClientId", "value": ""},
     {"key": "cfAccessClientSecret", "value": ""},
+    {"key": "cfAccessWriteClientId", "value": ""},
+    {"key": "cfAccessWriteClientSecret", "value": ""},
     {"key": "recordId", "value": "prf_demo_record_001"},
     {"key": "recordEtag", "value": "\"record-version-1\""},
     {"key": "updatedSince", "value": "2026-12-01T00:00:00Z"},
@@ -77,25 +79,13 @@
           }
         },
         {
-          "name": "Get Record Validation",
-          "request": {
-            "method": "GET",
-            "header": [
-              {"key": "Accept", "value": "application/json"},
-              {"key": "CF-Access-Client-Id", "value": "{{cfAccessClientId}}", "type": "text"},
-              {"key": "CF-Access-Client-Secret", "value": "{{cfAccessClientSecret}}", "type": "text"}
-            ],
-            "url": "{{baseUrl}}/integrations/profit/records/{{recordId}}/validation?validation_profile=review-v1"
-          }
-        },
-        {
-          "name": "Acknowledge Record",
+          "name": "Acknowledge Record - Internal Write Credential Only",
           "request": {
             "method": "POST",
             "header": [
               {"key": "Content-Type", "value": "application/json"},
-              {"key": "CF-Access-Client-Id", "value": "{{cfAccessClientId}}", "type": "text"},
-              {"key": "CF-Access-Client-Secret", "value": "{{cfAccessClientSecret}}", "type": "text"},
+              {"key": "CF-Access-Client-Id", "value": "{{cfAccessWriteClientId}}", "type": "text"},
+              {"key": "CF-Access-Client-Secret", "value": "{{cfAccessWriteClientSecret}}", "type": "text"},
               {"key": "Idempotency-Key", "value": "{{idempotencyKey}}"},
               {"key": "If-Match", "value": "{{recordEtag}}"}
             ],
@@ -104,35 +94,6 @@
               "raw": "{\n  \"content_version\": 1,\n  \"status\": \"accepted\",\n  \"external_reference\": \"PROFIT-DEMO-001\",\n  \"processed_at\": \"2026-12-01T18:30:00Z\",\n  \"message\": \"Synthetic record accepted\"\n}"
             },
             "url": "{{baseUrl}}/integrations/profit/records/{{recordId}}/acknowledgements"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Contract and Status",
-      "item": [
-        {
-          "name": "Get Schema",
-          "request": {
-            "method": "GET",
-            "header": [
-              {"key": "Accept", "value": "application/json"},
-              {"key": "CF-Access-Client-Id", "value": "{{cfAccessClientId}}", "type": "text"},
-              {"key": "CF-Access-Client-Secret", "value": "{{cfAccessClientSecret}}", "type": "text"}
-            ],
-            "url": "{{baseUrl}}/integrations/profit/schema"
-          }
-        },
-        {
-          "name": "Get Sync Status",
-          "request": {
-            "method": "GET",
-            "header": [
-              {"key": "Accept", "value": "application/json"},
-              {"key": "CF-Access-Client-Id", "value": "{{cfAccessClientId}}", "type": "text"},
-              {"key": "CF-Access-Client-Secret", "value": "{{cfAccessClientSecret}}", "type": "text"}
-            ],
-            "url": "{{baseUrl}}/integrations/profit/sync-status"
           }
         }
       ]
