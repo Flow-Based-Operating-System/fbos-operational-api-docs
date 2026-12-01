@@ -1,12 +1,13 @@
 export class D1Repository {
-  constructor(db) {
+  constructor(db, sourceEnvironment = "fixture") {
     if (!db) throw new Error("INTEGRATION_DB binding is required");
     this.db = db;
+    this.sourceEnvironment = sourceEnvironment;
   }
 
   async listRecords(query) {
-    const where = ["tenant_id=?", "workspace_id=?", "updated_at>=?", "updated_at<?"];
-    const bindings = [query.tenantId, query.workspaceId, query.updatedSince, query.watermark];
+    const where = ["source_environment=?", "tenant_id=?", "workspace_id=?", "updated_at>=?", "updated_at<?"];
+    const bindings = [this.sourceEnvironment, query.tenantId, query.workspaceId, query.updatedSince, query.watermark];
     if (query.lifecycleStatus !== "all") {
       where.push("lifecycle_status=?");
       bindings.push(query.lifecycleStatus);
@@ -27,7 +28,8 @@ export class D1Repository {
   }
 
   async getRecord(tenantId, workspaceId, recordId) {
-    const row = await this.db.prepare("SELECT * FROM integration_records WHERE tenant_id=? AND workspace_id=? AND record_id=?").bind(tenantId, workspaceId, recordId).first();
+    const row = await this.db.prepare("SELECT * FROM integration_records WHERE source_environment=? AND tenant_id=? AND workspace_id=? AND record_id=?")
+      .bind(this.sourceEnvironment, tenantId, workspaceId, recordId).first();
     return row ? mapRecord(row) : null;
   }
 

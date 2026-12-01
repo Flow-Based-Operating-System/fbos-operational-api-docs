@@ -9,6 +9,15 @@ ACCESS_TEAM_DOMAIN = "fbos-zero.cloudflareaccess.com"
 ACCESS_AUD = "3585a637e7c0c0b33f9bc9567a413900fc6d989d031a93bdba02f63e6f99fa5d"
 ENABLE_ACCESS_DIAGNOSTICS = "false"
 RATE_LIMIT_PER_MINUTE = "120"
+SOURCE_ENVIRONMENT = "agrolucha-staging"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[services]]
+binding = "AGROLUCHA_SOURCE"
+service = "fbos-agrolucha-flota-api-staging"
+entrypoint = "ProfitProjection"
 
 [[d1_databases]]
 binding = "INTEGRATION_DB"

@@ -11,7 +11,7 @@ const TARGET_WORKSPACE = "flota";
 
 export function createApp(dependencies = {}) {
   const now = dependencies.now || (() => new Date());
-  const repositoryFactory = dependencies.repositoryFactory || ((env) => new D1Repository(env.INTEGRATION_DB));
+  const repositoryFactory = dependencies.repositoryFactory || ((env) => new D1Repository(env.INTEGRATION_DB, env.SOURCE_ENVIRONMENT || "fixture"));
   const authenticateRequest = dependencies.authenticate || authenticate;
 
   return {
