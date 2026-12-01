@@ -8,7 +8,10 @@ info:
     The review-v1 profile is for technical review only and MUST NOT be used as
     authorization for a production Profit import.
 servers:
+  - url: https://fbos-integration-api-staging.colinisaunders.workers.dev/v1/tenants/agrolucha/workspaces/flota
+    description: Staging with synthetic fixtures; Access provisioning pending
   - url: https://api.fbos.org/v1/tenants/agrolucha/workspaces/flota
+    description: Target production URL; not deployed
 security:
   - cfAccessClientId: []
     cfAccessClientSecret: []

@@ -1,6 +1,6 @@
 # Plan de despliegue controlado en staging
 
-Este procedimiento no ha sido ejecutado.
+Estado: ejecutado parcialmente. Worker y D1 están creados; Cloudflare Access y las pruebas autenticadas permanecen bloqueados por permisos administrativos.
 
 1. Confirmar cuenta, zone y hostname exclusivos de staging.
 2. Crear D1 `fbos-integration-api-staging-db` y registrar su ID en configuración de staging.

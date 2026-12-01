@@ -12,7 +12,7 @@ RATE_LIMIT_PER_MINUTE = "120"
 [[d1_databases]]
 binding = "INTEGRATION_DB"
 database_name = "fbos-integration-api-staging-db"
-database_id = "REPLACE_AFTER_RESOURCE_CREATION"
+database_id = "eab762e3-c813-4f66-9857-e9382a6a43e2"
 
 # Required secrets, configured remotely and never committed:
 # CURSOR_SIGNING_KEY

@@ -7,7 +7,7 @@
   },
   "auth": {"type": "noauth"},
   "variable": [
-    {"key": "baseUrl", "value": "https://api.fbos.org/v1/tenants/agrolucha/workspaces/flota"},
+    {"key": "baseUrl", "value": "https://fbos-integration-api-staging.colinisaunders.workers.dev/v1/tenants/agrolucha/workspaces/flota"},
     {"key": "cfAccessClientId", "value": ""},
     {"key": "cfAccessClientSecret", "value": ""},
     {"key": "recordId", "value": "prf_demo_record_001"},
