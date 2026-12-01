@@ -5,11 +5,13 @@ info:
   description: |
     Draft read-only integration contract. It does not represent a deployed API.
     CSV and XML expose exactly the approved seven Profit fields.
+    The review-v1 profile is for technical review only and MUST NOT be used as
+    authorization for a production Profit import.
 servers:
   - url: https://api.fbos.org/v1/tenants/agrolucha/workspaces/flota
 security:
-  - oauth2ClientCredentials:
-      - profit.records.read
+  - cfAccessClientId: []
+    cfAccessClientSecret: []
 tags:
   - name: Profit records
   - name: Profit contract
@@ -20,6 +22,7 @@ paths:
       tags: [Profit records]
       operationId: listProfitRecords
       summary: List eligible Profit rows
+      x-fbos-required-scope: profit.records.read
       parameters:
         - $ref: '#/components/parameters/UpdatedSince'
         - $ref: '#/components/parameters/UpdatedBefore'
@@ -33,6 +36,13 @@ paths:
           description: Eligible records in the requested representation
           headers:
             X-Request-Id:
+              schema: {type: string}
+            X-FBOS-Watermark:
+              required: true
+              schema: {type: string, format: date-time}
+            X-FBOS-Next-Cursor:
+              schema: {type: string}
+            Link:
               schema: {type: string}
           content:
             application/json:
@@ -53,6 +63,7 @@ paths:
       tags: [Profit records]
       operationId: getProfitRecord
       summary: Get one stable Profit row
+      x-fbos-required-scope: profit.records.read
       parameters:
         - $ref: '#/components/parameters/RecordId'
         - $ref: '#/components/parameters/ValidationProfile'
@@ -75,11 +86,14 @@ paths:
 
   /integrations/profit/schema:
     get:
+      x-implementation-status: P1-not-implemented
       tags: [Profit contract]
       operationId: getProfitSchema
       summary: Get the active seven-field contract
       security:
-        - oauth2ClientCredentials: [profit.schema.read]
+        - cfAccessClientId: []
+          cfAccessClientSecret: []
+      x-fbos-required-scope: profit.schema.read
       responses:
         '200':
           description: Contract metadata
@@ -91,11 +105,14 @@ paths:
 
   /integrations/profit/records/{id}/validation:
     get:
+      x-implementation-status: P1-not-implemented
       tags: [Profit contract]
       operationId: getProfitRecordValidation
       summary: Explain record eligibility and validation
       security:
-        - oauth2ClientCredentials: [profit.validation.read]
+        - cfAccessClientId: []
+          cfAccessClientSecret: []
+      x-fbos-required-scope: profit.validation.read
       parameters:
         - $ref: '#/components/parameters/RecordId'
         - $ref: '#/components/parameters/ValidationProfile'
@@ -115,7 +132,9 @@ paths:
       operationId: acknowledgeProfitRecord
       summary: Record an idempotent external processing outcome
       security:
-        - oauth2ClientCredentials: [profit.ack.write]
+        - cfAccessClientId: []
+          cfAccessClientSecret: []
+      x-fbos-required-scope: profit.ack.write
       parameters:
         - $ref: '#/components/parameters/RecordId'
         - name: Idempotency-Key
@@ -146,15 +165,19 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
         '422': {$ref: '#/components/responses/UnprocessableEntity'}
 
   /integrations/profit/sync-status:
     get:
+      x-implementation-status: P1-not-implemented
       tags: [Profit synchronization]
       operationId: getProfitSyncStatus
       summary: Get consumer synchronization status
       security:
-        - oauth2ClientCredentials: [profit.status.read]
+        - cfAccessClientId: []
+          cfAccessClientSecret: []
+      x-fbos-required-scope: profit.status.read
       responses:
         '200':
           description: Synchronization status for the authenticated client
@@ -166,17 +189,16 @@ paths:
 
 components:
   securitySchemes:
-    oauth2ClientCredentials:
-      type: oauth2
-      flows:
-        clientCredentials:
-          tokenUrl: https://auth.fbos.org/oauth2/token
-          scopes:
-            profit.records.read: Read eligible Profit rows
-            profit.schema.read: Read the Profit contract
-            profit.validation.read: Read row validation details
-            profit.ack.write: Create acknowledgements
-            profit.status.read: Read synchronization status
+    cfAccessClientId:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Id
+      description: Cloudflare Access service-token client identifier for the initial staging implementation.
+    cfAccessClientSecret:
+      type: apiKey
+      in: header
+      name: CF-Access-Client-Secret
+      description: Cloudflare Access service-token secret. Never store it in source control.
 
   parameters:
     RecordId:
@@ -193,11 +215,12 @@ components:
       in: query
       schema: {type: string, format: date-time}
     Status:
-      name: status
+      name: lifecycle_status
       in: query
       schema:
         type: string
-        enum: [ready, acknowledged, rejected, withdrawn]
+        enum: [active, withdrawn, invalidated, all]
+        default: active
     ActionId:
       name: action_id
       in: query
@@ -217,6 +240,7 @@ components:
         type: string
         enum: [review-v1, profit-import-v1]
         default: review-v1
+      description: review-v1 is non-production; profit-import-v1 requires explicit server-side activation.
 
   schemas:
     ProfitFields:
@@ -231,19 +255,41 @@ components:
         co_alma: {type: string, description: Empty until the official warehouse catalogue is homologated}
         total_art: {type: number, exclusiveMinimum: 0}
         coment_reng: {type: string, minLength: 1}
+      allOf:
+        - if:
+            properties:
+              co_art: {const: SERVICIOS}
+            required: [co_art]
+          then:
+            properties:
+              total_art: {const: 1}
 
     ProfitRecord:
       type: object
-      required: [record_id, action_id, line_id, content_version, status, updated_at, profit]
+      required: [record_id, action_id, line_id, content_version, lifecycle_status, updated_at, profit]
       additionalProperties: false
       properties:
         record_id: {type: string}
         action_id: {type: string}
         line_id: {type: string}
         content_version: {type: integer, minimum: 1}
-        status: {type: string, enum: [ready, acknowledged, rejected, withdrawn]}
+        lifecycle_status: {type: string, enum: [active, withdrawn, invalidated]}
         updated_at: {type: string, format: date-time}
-        profit: {$ref: '#/components/schemas/ProfitFields'}
+        profit:
+          oneOf:
+            - $ref: '#/components/schemas/ProfitFields'
+            - type: 'null'
+      allOf:
+        - if:
+            properties:
+              lifecycle_status: {const: active}
+            required: [lifecycle_status]
+          then:
+            properties:
+              profit: {$ref: '#/components/schemas/ProfitFields'}
+          else:
+            properties:
+              profit: {type: 'null'}
 
     ProfitRecordPage:
       type: object
@@ -322,14 +368,27 @@ components:
               message: {type: string}
 
     Acknowledgement:
-      allOf:
-        - $ref: '#/components/schemas/AcknowledgementRequest'
-        - type: object
-          required: [acknowledgement_id, record_id, created_at]
-          properties:
-            acknowledgement_id: {type: string}
-            record_id: {type: string}
-            created_at: {type: string, format: date-time}
+      type: object
+      required: [acknowledgement_id, record_id, content_version, status, processed_at, created_at]
+      additionalProperties: false
+      properties:
+        acknowledgement_id: {type: string}
+        record_id: {type: string}
+        content_version: {type: integer, minimum: 1}
+        status: {enum: [accepted, rejected]}
+        external_reference: {type: [string, 'null'], maxLength: 200}
+        processed_at: {type: string, format: date-time}
+        message: {type: [string, 'null'], maxLength: 1000}
+        errors:
+          type: array
+          items:
+            type: object
+            required: [code, message]
+            properties:
+              code: {type: string}
+              field: {type: string}
+              message: {type: string}
+        created_at: {type: string, format: date-time}
 
     SyncStatus:
       type: object
@@ -377,6 +436,11 @@ components:
           schema: {$ref: '#/components/schemas/Problem'}
     Conflict:
       description: Idempotency or content version conflict
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    PreconditionFailed:
+      description: If-Match does not match the current content version
       content:
         application/problem+json:
           schema: {$ref: '#/components/schemas/Problem'}

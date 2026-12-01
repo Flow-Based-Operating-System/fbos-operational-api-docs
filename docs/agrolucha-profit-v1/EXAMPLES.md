@@ -7,7 +7,8 @@ Todos los datos de este documento son sintéticos.
 ```http
 GET /v1/tenants/agrolucha/workspaces/flota/integrations/profit/records?updated_since=2026-12-01T00:00:00Z&limit=2
 Accept: application/json
-Authorization: Bearer <token>
+CF-Access-Client-Id: <client-id>
+CF-Access-Client-Secret: <secret>
 ```
 
 ```json
@@ -20,7 +21,7 @@ Authorization: Bearer <token>
       "action_id": "FBOS-DEMO-001",
       "line_id": "line-001",
       "content_version": 1,
-      "status": "ready",
+      "lifecycle_status": "active",
       "updated_at": "2026-12-01T17:00:00Z",
       "profit": {
         "descrip": "Mantenimiento preventivo ficticio",
@@ -37,7 +38,7 @@ Authorization: Bearer <token>
       "action_id": "FBOS-DEMO-001",
       "line_id": "line-002",
       "content_version": 1,
-      "status": "ready",
+      "lifecycle_status": "active",
       "updated_at": "2026-12-01T17:00:00Z",
       "profit": {
         "descrip": "Mantenimiento preventivo ficticio",

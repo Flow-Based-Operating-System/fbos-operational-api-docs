@@ -9,7 +9,7 @@
     "action_id",
     "line_id",
     "content_version",
-    "status",
+    "lifecycle_status",
     "updated_at",
     "profit"
   ],
@@ -18,10 +18,12 @@
     "action_id": {"type": "string", "minLength": 1, "maxLength": 120},
     "line_id": {"type": "string", "minLength": 1, "maxLength": 120},
     "content_version": {"type": "integer", "minimum": 1},
-    "status": {"enum": ["ready", "acknowledged", "rejected", "withdrawn"]},
+    "lifecycle_status": {"enum": ["active", "withdrawn", "invalidated"]},
     "updated_at": {"type": "string", "format": "date-time"},
     "profit": {
-      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
       "required": [
         "descrip",
         "rif",
@@ -46,8 +48,21 @@
           "then": {"properties": {"total_art": {"const": 1}}}
         }
       ],
-      "additionalProperties": false
+          "additionalProperties": false
+        },
+        {"type": "null"}
+      ]
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"lifecycle_status": {"const": "active"}},
+        "required": ["lifecycle_status"]
+      },
+      "then": {"properties": {"profit": {"type": "object"}}},
+      "else": {"properties": {"profit": {"type": "null"}}}
+    }
+  ],
   "additionalProperties": false
 }

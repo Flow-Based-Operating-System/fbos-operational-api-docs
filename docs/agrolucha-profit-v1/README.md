@@ -1,6 +1,6 @@
 # FBOS Agrolucha — Profit Plus REST API v1.0
 
-**Estado:** diseño de contrato, no desplegado
+**Estado:** contrato corregido e implementación P0 local; no desplegado
 
 **Base URL objetivo:** `https://api.fbos.org/v1/tenants/agrolucha/workspaces/flota`
 
@@ -51,7 +51,17 @@ Los documentos oficiales indicados por Agrolucha son:
 - `03_FBOS_Profit_5_Incidencias_Con_RIF_Revision.xml`
 - `04_FBOS_Profit_5_Incidencias_Con_RIF_Nota_Validacion.txt`
 
-Estos archivos no estaban disponibles en el almacenamiento local durante esta actualización. Por seguridad, no se sustituyeron con datos operativos anteriores ni se copiaron datos reales al repositorio público.
+La validación documental independiente informada el 1 de diciembre de 2026 confirmó, sin publicar contenido operativo:
+
+- 5 incidencias y 8 renglones;
+- coincidencia exacta CSV ↔ XML y Excel (hoja `Renglones Profit`) ↔ CSV;
+- exactamente 7 campos, con nombres y orden confirmados;
+- RIF presente en los 8 renglones;
+- los 8 renglones son `SERVICIOS` y tienen `total_art=1`;
+- `co_alma` está vacío deliberadamente en los 8 renglones;
+- la muestra no contiene suministros con cantidades verificables.
+
+Los archivos originales no se incorporan al repositorio público. La homologación definitiva de valores y la aceptación de importación por Profit continúan pendientes.
 
 El diseño toma como autoridad las reglas confirmadas en la solicitud y conserva las convenciones técnicas verificables del generador existente:
 
@@ -141,18 +151,18 @@ La selección exacta del estado operativo que habilita exportación sigue siendo
 
 ### Perfiles de validación
 
-- `review-v1`: permite `co_alma=""`, reflejando la homologación actual.
+- `review-v1`: permite `co_alma=""`, exclusivamente para revisión técnica. No autoriza importación productiva.
 - `profit-import-v1`: reservado para cuando Contabilidad confirme el catálogo; su activación requiere aprobación explícita.
 
 ## 6. Arquitectura Core y adaptador
 
 ```text
 External Profit connector
-        │ OAuth 2.0 client credentials
+        │ Cloudflare Access Service Token (staging inicial)
         ▼
 FBOS Operational API Core
   - tenant/workspace isolation
-  - authentication/scopes
+  - autenticación M2M y grants de scopes
   - cursor pagination
   - audit log
   - idempotency/acknowledgements
@@ -204,7 +214,7 @@ Adaptador Profit Plus:
 
 - `updated_since`: fecha/hora ISO 8601 inclusiva.
 - `updated_before`: límite superior exclusivo para un corte estable.
-- `status`: `ready`, `acknowledged`, `rejected`, `withdrawn`.
+- `lifecycle_status`: `active`, `withdrawn`, `invalidated` o `all`.
 - `action_id`: filtro exacto para soporte.
 - `cursor`: cursor opaco emitido por el servidor.
 - `limit`: 1–200; default 100.
@@ -223,6 +233,10 @@ La negociación de formato usa `Accept`:
 - [Ejemplos ficticios](EXAMPLES.md)
 - [Plan de pruebas](TEST_PLAN.md)
 - [Backlog](BACKLOG.md)
+- [ADR del Worker dedicado](ADR-001-dedicated-integration-worker.md)
+- [Informe de implementación local](IMPLEMENTATION_REPORT.md)
+- [Plan de staging](STAGING_DEPLOYMENT_PLAN.md)
+- [Plan de rollback](ROLLBACK_PLAN.md)
 - [OpenAPI 3.1](../../openapi/agrolucha-profit-plus-v1.yaml)
 - [JSON Schema](../../schemas/agrolucha-profit-record-v1.schema.json)
 - [Postman Collection](../../postman/FBOS_Agrolucha_Profit_Plus_v1.postman_collection.json)

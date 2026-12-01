@@ -1,0 +1,18 @@
+name = "fbos-integration-api-staging"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ENVIRONMENT = "staging"
+AUTH_MODE = "cloudflare-access"
+ACCESS_TEAM_DOMAIN = "REPLACE_IN_STAGING_CONFIGURATION"
+ACCESS_AUD = "REPLACE_IN_STAGING_CONFIGURATION"
+RATE_LIMIT_PER_MINUTE = "120"
+
+[[d1_databases]]
+binding = "INTEGRATION_DB"
+database_name = "fbos-integration-api-staging-db"
+database_id = "REPLACE_AFTER_RESOURCE_CREATION"
+
+# Required secrets, configured remotely and never committed:
+# CURSOR_SIGNING_KEY

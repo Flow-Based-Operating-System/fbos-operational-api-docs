@@ -1,0 +1,12 @@
+{
+  "name": "@fbos/agrolucha-profit-api",
+  "version": "1.0.0-draft",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-syntax.mjs",
+    "test": "node --test",
+    "validate:contracts": "node scripts/validate-contracts.mjs",
+    "verify": "npm run check && npm test && npm run validate:contracts"
+  }
+}

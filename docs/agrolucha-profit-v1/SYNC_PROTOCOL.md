@@ -40,9 +40,15 @@ El cursor es opaco e incluye el corte. El consumidor no debe construirlo ni modi
 - El acuse anterior permanece vinculado a la versión anterior.
 - Profit decide si la nueva versión actualiza, reemplaza o requiere revisión manual.
 
-## Retiro de un registro
+## Registros activos, retirados e invalidados
 
-Un renglón previamente expuesto que pierde elegibilidad se entrega en JSON como `status=withdrawn`. CSV/XML de importación incluyen solo `ready`; los retiros se gestionan mediante JSON y auditoría.
+- `active`: renglón vigente; `profit` contiene los siete campos si supera validación.
+- `withdrawn`: perdió elegibilidad por una decisión operativa posterior.
+- `invalidated`: el contenido previo no debe utilizarse por una corrección o inconsistencia.
+
+Los tombstones `withdrawn` e `invalidated` se entregan únicamente en JSON con `profit=null`. CSV/XML contienen solo registros `active`; cursor y watermark viajan en `X-FBOS-Next-Cursor`, `X-FBOS-Watermark` y `Link`.
+
+`review-v1` es un perfil preliminar y no se utiliza como autorización de importación productiva.
 
 ## Acknowledgements
 
@@ -75,6 +81,7 @@ Repetir el mismo acknowledgement con el mismo payload devuelve el mismo resultad
 | `401` | Renovar token una vez; detener si persiste |
 | `403` | Detener y revisar scopes |
 | `409` | Releer registro/versión; no sobrescribir |
+| `412` | El `If-Match` está obsoleto; releer el registro y decidir sobre la nueva versión |
 | `422` | No reintentar sin corregir el request |
 
 ## Auditoría de consumo

@@ -4,13 +4,13 @@
 
 | Item | Resultado | Dependencia | Criterio de aceptación |
 |---|---|---|---|
-| Verificar documentos oficiales | Contrato trazable al paquete aprobado | Acceso seguro a los cuatro archivos | Hashes, estructura y reglas conciliadas sin publicar datos |
+| Preservar evidencia de validación documental | Contrato trazable al paquete aprobado | Custodia privada de los cuatro archivos | Resultado 5 incidencias/8 renglones documentado sin publicar datos |
 | Aprobar política de elegibilidad | Regla explícita de cuándo exportar | Product Owner/Agrolucha | Estado/condición documentada y probada |
-| Implementar autenticación M2M | OAuth client credentials | Plataforma de identidad | Tokens cortos, scopes y aislamiento |
+| Implementar autenticación M2M | Cloudflare Access Service Tokens en staging | Access application y secretos | Aserción validada, scopes y aislamiento |
 | Crear modelo de renglón | IDs y versiones estables | D1 migration aditiva | Sin duplicados y con concurrencia segura |
 | Implementar adaptador Profit | Transformación de siete campos | Modelo de renglón | No inferencias ni valores inventados |
-| Implementar `/records` y `/{id}` | Lectura JSON paginada | Core API + adaptador | Cursor estable e incremental |
-| Implementar acknowledgements | Aceptación/rechazo idempotente | D1 + scopes | Reintentos seguros y versionados |
+| Implementar `/records` y `/{id}` | Lectura JSON paginada | Core API + adaptador | Implementado localmente; cursor estable e incremental |
+| Implementar acknowledgements | Aceptación/rechazo idempotente | D1 + scopes | Implementado localmente; reintentos seguros, `If-Match` y versiones |
 | Auditoría de consumo | Trazabilidad de M2M | Core API | Sin secretos ni payloads sensibles |
 
 ## P1 — Operabilidad y formatos

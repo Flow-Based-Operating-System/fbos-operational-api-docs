@@ -1,25 +1,21 @@
 # Autenticación machine-to-machine
 
-## Modelo recomendado
+## Decisión para staging inicial
 
-OAuth 2.0 Client Credentials con tokens de acceso de corta duración.
+La implementación P0 utiliza **Cloudflare Access Service Tokens** delante del Worker dedicado.
 
 ```text
-POST https://auth.fbos.org/oauth2/token
-Content-Type: application/x-www-form-urlencoded
-
-grant_type=client_credentials&scope=profit.records.read profit.ack.write
+CF-Access-Client-Id: <identificador no secreto>
+CF-Access-Client-Secret: <secreto administrado fuera de Git>
 ```
 
-El endpoint de autorización es parte del diseño objetivo; no está desplegado en esta etapa.
+Cloudflare Access valida el service token y entrega al Worker una aserción firmada en `Cf-Access-Jwt-Assertion`. El Worker valida firma RS256, issuer, audience y expiración; después aplica grants propios por `client_id`, tenant, workspace y scope.
 
 ## Credenciales
 
-- Un cliente independiente por sistema consumidor y ambiente.
-- `client_id` no secreto.
-- `client_secret` almacenado solo en un secret manager.
+- Un service token independiente por sistema consumidor y ambiente.
+- Client ID no secreto y client secret almacenado solo en un secret manager.
 - Secretos prohibidos en Git, Postman compartido, logs y tickets.
-- Tokens de 5–15 minutos.
 - Rotación con superposición controlada de dos credenciales.
 - Revocación individual sin afectar otros tenants o integraciones.
 
@@ -35,30 +31,28 @@ El endpoint de autorización es parte del diseño objetivo; no está desplegado 
 
 No existe scope de escritura sobre incidencias de Agrolucha.
 
-## Claims mínimos
+## Grants mínimos de aplicación
 
 ```json
 {
-  "iss": "https://auth.fbos.org/",
-  "sub": "service-account:profit-demo",
-  "aud": "https://api.fbos.org",
-  "tenant_id": "agrolucha",
-  "workspace_ids": ["flota"],
-  "scope": "profit.records.read profit.ack.write",
-  "exp": 1790000000,
-  "jti": "token-id-ficticio"
+  "synthetic-client-id": {
+    "scopes": ["profit.records.read", "profit.ack.write"],
+    "tenant_ids": ["agrolucha"],
+    "workspace_ids": ["flota"]
+  }
 }
 ```
 
 ## Controles
 
-- Validar firma, `iss`, `aud`, `exp`, tenant y workspace.
+- Validar firma RS256, `iss`, `aud`, `exp`, tenant y workspace.
 - Rechazar tokens de preview en producción.
 - Limitar CORS; la integración M2M no depende de navegador.
 - Aplicar rate limits por client y tenant.
 - Registrar `client_id`, ruta, resultado, cantidad y latencia; nunca token ni payload completo.
-- Responder `401` para token ausente/inválido y `403` para scope insuficiente.
+- Responder `401` para aserción ausente/inválida y `403` para scope insuficiente.
+- El modo bearer sintético solo se habilita con `ENVIRONMENT=test`.
 
-## Alternativa de transición
+## Evolución futura
 
-Cloudflare Access Service Tokens puede utilizarse temporalmente si la plataforma OAuth aún no existe. Debe conservar aislamiento por ambiente y scopes en la aplicación. Una API key estática sin expiración no cumple el estándar objetivo.
+OAuth 2.0 Client Credentials con tokens cortos sigue siendo la opción objetivo si FBOS incorpora una plataforma de identidad común. No es una dependencia del P0 y el contrato de recursos no depende del proveedor de identidad.
