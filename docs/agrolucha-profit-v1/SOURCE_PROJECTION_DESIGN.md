@@ -7,11 +7,11 @@
 | Binding directo a KV | Implementación corta | Un binding KV no impone solo lectura y acopla al formato interno | Descartada |
 | Snapshot manual | No modifica Worker | No es incremental y requiere credenciales operativas | Solo contingencia/UAT |
 | Endpoint HTTP público restringido | Contrato explícito | Amplía superficie de red y autenticación | No preferida |
-| Service Binding + endpoint interno | Sin exposición pública; contrato mínimo y paginado | Requiere un cambio pequeño al Worker operacional | Recomendada, pendiente de autorización |
+| Service Binding + RPC interno | Sin exposición pública; contrato mínimo y paginado | Requiere un cambio pequeño al Worker operacional | Implementada en staging |
 
 ## Diseño recomendado
 
-Agregar en una fase posterior un endpoint interno, accesible únicamente por Service Binding, que entregue snapshots paginados con:
+El Worker staging expone un RPC interno `ProfitProjection.listPage`, accesible únicamente mediante Service Binding, que entrega snapshots paginados con:
 
 - Action ID, estado técnico, `updated_at` y revisión D1;
 - campos de presupuesto y proveedor necesarios;
@@ -32,4 +32,6 @@ No existe transacción distribuida. La recuperación depende de upserts idempote
 
 ## Estado actual
 
-No se creó Service Binding, endpoint interno ni conexión con datos operativos. Staging contiene únicamente fixtures sintéticos.
+La proyección y el Service Binding están activos exclusivamente en staging. La primera conciliación evaluó 86 acciones y clasificó las 86 para revisión manual; no publicó ningún renglón. El bloqueo común es la ausencia de `profit_lines` estructurados en el modelo operacional actual. Los fixtures continúan en D1 con `source_environment=fixture`, separados de `agrolucha-staging` y ocultos para el deployment conectado.
+
+No existe transacción distribuida entre KV y D1. El RPC es de solo lectura y el sincronizador conserva checkpoints, watermark y upserts idempotentes en la D1 independiente.

@@ -4,7 +4,7 @@
 
 - URL staging: `https://fbos-integration-api-staging.colinisaunders.workers.dev`
 - Contrato: `1.0.0-draft`
-- Datos: exclusivamente sintéticos
+- Fuente: proyección de solo lectura de Agrolucha staging
 - Perfil habilitado: `review-v1`
 - `profit-import-v1`: deshabilitado
 
@@ -78,10 +78,11 @@ Un reintento idéntico devuelve el mismo resultado. HTTP 412 indica que `If-Matc
 
 ## Limitaciones de staging
 
-- fixtures ficticios; no representa órdenes reales;
+- la fuente operacional está conectada, pero solo se publican renglones que superan toda la política de elegibilidad;
+- al 1 de diciembre de 2026 no existen renglones operacionales elegibles porque Agrolucha aún no persiste conceptos Profit estructurados; una respuesta vacía es el resultado esperado;
+- los fixtures sintéticos permanecen aislados y no son visibles en este deployment;
 - `co_alma` pendiente;
 - no homologado para importación definitiva;
-- no existe conexión con Agrolucha operacional;
 - endpoints P1 `/schema`, `/validation` y `/sync-status` no están habilitados;
 - Access y la lectura M2M están activos y verificados;
 - acknowledgements no están autorizados para la credencial externa de solo lectura.
