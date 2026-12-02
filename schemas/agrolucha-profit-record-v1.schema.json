@@ -38,7 +38,7 @@
         "rif": {"type": "string", "minLength": 1},
         "co_art": {"enum": ["SERVICIOS", "SUMINISTROS"]},
         "art_des": {"type": "string", "minLength": 1},
-        "co_alma": {"type": "string"},
+        "co_alma": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9]+$"},
         "total_art": {"type": "number", "exclusiveMinimum": 0},
         "coment_reng": {"type": "string", "minLength": 1}
       },

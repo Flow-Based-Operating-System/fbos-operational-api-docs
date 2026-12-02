@@ -3,7 +3,7 @@
 ## Ambiente
 
 - URL staging: `https://fbos-integration-api-staging.colinisaunders.workers.dev`
-- Contrato: `1.0.0-draft`
+- Contrato: `1.0.1-draft`
 - Fuente: proyección de solo lectura de Agrolucha staging
 - Perfil habilitado: `review-v1`
 - `profit-import-v1`: deshabilitado
@@ -48,7 +48,7 @@ La deduplicación se realiza por `(record_id, content_version)`. Un mismo `recor
 | `rif` | RIF homologado del proveedor |
 | `co_art` | `SERVICIOS` o `SUMINISTROS` |
 | `art_des` | Descripción del renglón |
-| `co_alma` | Vacío en staging hasta homologación |
+| `co_alma` | Código alfanumérico registrado en Canvas; conserva ceros iniciales |
 | `total_art` | Servicios=`1`; suministros=cantidad real positiva |
 | `coment_reng` | Referencia trazable a FBOS |
 
@@ -79,9 +79,9 @@ Un reintento idéntico devuelve el mismo resultado. HTTP 412 indica que `If-Matc
 ## Limitaciones de staging
 
 - la fuente operacional está conectada, pero solo se publican renglones que superan toda la política de elegibilidad;
-- al 1 de diciembre de 2026 no existen renglones operacionales elegibles porque Agrolucha aún no persiste conceptos Profit estructurados; una respuesta vacía es el resultado esperado;
+- las órdenes sin conceptos estructurados, código de almacén o autorización vigente quedan excluidas;
 - los fixtures sintéticos permanecen aislados y no son visibles en este deployment;
-- `co_alma` pendiente;
+- la homologación definitiva de los valores de `co_alma` con Profit permanece pendiente;
 - no homologado para importación definitiva;
 - endpoints P1 `/schema`, `/validation` y `/sync-status` no están habilitados;
 - Access y la lectura M2M están activos y verificados;

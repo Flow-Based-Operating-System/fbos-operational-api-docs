@@ -29,6 +29,9 @@ Una incidencia puede proyectarse únicamente cuando se cumplen todas las condici
 6. existen renglones estructurados, no inferidos desde texto libre;
 7. cada renglón supera el perfil de validación solicitado;
 8. proveedor/RIF están homologados y la incidencia no está descartada.
+9. existe un `co_alma` alfanumérico no vacío registrado explícitamente en Canvas.
+
+La proyección no infiere conceptos desde texto libre y nunca sustituye `co_alma` con placa o centro de costo.
 
 Estados posteriores como `En revisión` o `Cerradas` no invalidan por sí solos una autorización anterior, siempre que no exista una revisión posterior del presupuesto.
 
@@ -39,6 +42,8 @@ Si cambia cualquier campo, evidencia o revisión del presupuesto después de la 
 - la versión proyectada activa debe pasar a `withdrawn` o `invalidated` según la causa;
 - la nueva versión queda fuera de `/records` hasta una nueva autorización;
 - después de autorizar nuevamente, el mismo `record_id` incrementa `content_version`.
+
+`profit_lines` forma parte del contenido presupuestario y sus cambios aplican esta regla. `co_alma` es un dato administrativo independiente: crearlo o actualizarlo no invalida la aprobación, pero actualiza `updated_at` y la versión del contenido proyectado.
 
 ## Ambigüedades confirmadas
 

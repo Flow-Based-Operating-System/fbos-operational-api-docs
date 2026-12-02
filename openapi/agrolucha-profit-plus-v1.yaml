@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
   title: FBOS Agrolucha Profit Plus API
-  version: 1.0.0-draft
+  version: 1.0.1-draft
   description: |
-    Draft read-only integration contract deployed in staging with synthetic data.
+    Draft read-only integration contract deployed in staging with an isolated
+    projection from Agrolucha staging.
     CSV and XML expose exactly the approved seven Profit fields.
     The review-v1 profile is for technical review only and MUST NOT be used as
     authorization for a production Profit import.
 servers:
   - url: https://fbos-integration-api-staging.colinisaunders.workers.dev/v1/tenants/agrolucha/workspaces/flota
-    description: Staging with synthetic fixtures; Cloudflare Access M2M enabled
+    description: Staging operational projection; Cloudflare Access M2M enabled
   - url: https://api.fbos.org/v1/tenants/agrolucha/workspaces/flota
     description: Target production URL; not deployed
 security:
@@ -52,7 +53,7 @@ paths:
               schema: {$ref: '#/components/schemas/ProfitRecordPage'}
             text/csv:
               schema: {type: string}
-              example: "descrip,rif,co_art,art_des,co_alma,total_art,coment_reng\r\nMantenimiento ficticio,J000000000,SERVICIOS,Servicio ficticio,,1,FBOS-DEMO-001\r\n"
+              example: "descrip,rif,co_art,art_des,co_alma,total_art,coment_reng\r\nMantenimiento ficticio,J000000000,SERVICIOS,Servicio ficticio,0007A,1,FBOS-DEMO-001\r\n"
             application/xml:
               schema: {type: string}
         '400': {$ref: '#/components/responses/BadRequest'}
@@ -255,7 +256,7 @@ components:
         rif: {type: string, minLength: 1}
         co_art: {type: string, enum: [SERVICIOS, SUMINISTROS]}
         art_des: {type: string, minLength: 1}
-        co_alma: {type: string, description: Empty until the official warehouse catalogue is homologated}
+        co_alma: {type: string, minLength: 1, pattern: '^[A-Za-z0-9]+$', description: Warehouse code entered in FBOS Canvas; leading zeroes are preserved}
         total_art: {type: number, exclusiveMinimum: 0}
         coment_reng: {type: string, minLength: 1}
       allOf:

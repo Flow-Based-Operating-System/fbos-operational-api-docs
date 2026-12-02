@@ -28,7 +28,7 @@ CF-Access-Client-Secret: <secret>
         "rif": "J000000000",
         "co_art": "SERVICIOS",
         "art_des": "Servicio ficticio de inspección",
-        "co_alma": "",
+        "co_alma": "0007A",
         "total_art": 1,
         "coment_reng": "FBOS-DEMO-001 | renglón ficticio 1"
       }
@@ -45,7 +45,7 @@ CF-Access-Client-Secret: <secret>
         "rif": "J000000000",
         "co_art": "SUMINISTROS",
         "art_des": "Repuesto ficticio",
-        "co_alma": "",
+        "co_alma": "0007A",
         "total_art": 2,
         "coment_reng": "FBOS-DEMO-001 | renglón ficticio 2"
       }
@@ -60,8 +60,8 @@ CF-Access-Client-Secret: <secret>
 
 ```csv
 descrip,rif,co_art,art_des,co_alma,total_art,coment_reng
-Mantenimiento preventivo ficticio,J000000000,SERVICIOS,Servicio ficticio de inspección,,1,FBOS-DEMO-001 | renglón ficticio 1
-Mantenimiento preventivo ficticio,J000000000,SUMINISTROS,Repuesto ficticio,,2,FBOS-DEMO-001 | renglón ficticio 2
+Mantenimiento preventivo ficticio,J000000000,SERVICIOS,Servicio ficticio de inspección,0007A,1,FBOS-DEMO-001 | renglón ficticio 1
+Mantenimiento preventivo ficticio,J000000000,SUMINISTROS,Repuesto ficticio,0007A,2,FBOS-DEMO-001 | renglón ficticio 2
 ```
 
 ## XML
@@ -74,7 +74,7 @@ Mantenimiento preventivo ficticio,J000000000,SUMINISTROS,Repuesto ficticio,,2,FB
     <rif>J000000000</rif>
     <co_art>SERVICIOS</co_art>
     <art_des>Servicio ficticio de inspección</art_des>
-    <co_alma />
+    <co_alma>0007A</co_alma>
     <total_art>1</total_art>
     <coment_reng>FBOS-DEMO-001 | renglón ficticio 1</coment_reng>
   </requisicion>

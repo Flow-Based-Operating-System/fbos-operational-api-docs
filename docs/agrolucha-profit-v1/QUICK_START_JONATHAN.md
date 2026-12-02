@@ -8,7 +8,7 @@ Base URL:
 https://fbos-integration-api-staging.colinisaunders.workers.dev/v1/tenants/agrolucha/workspaces/flota
 ```
 
-Este ambiente contiene únicamente datos ficticios y utiliza el perfil técnico `review-v1`. No está habilitado para importación definitiva en Profit.
+Este ambiente utiliza el perfil técnico `review-v1` y una proyección de solo lectura de Agrolucha staging. No está habilitado para importación definitiva en Profit.
 
 ## 2. Credenciales
 
@@ -50,10 +50,10 @@ Los tres formatos representan los mismos siete campos Profit. En CSV y XML, el c
 
 ## 6. Restricciones del sandbox
 
-- datos exclusivamente sintéticos;
-- `co_alma` permanece vacío;
+- solo se exponen órdenes de staging que superan la política completa de elegibilidad;
+- `co_alma` procede del campo Código de almacén de Canvas, se conserva como string y mantiene ceros iniciales;
 - `profit-import-v1` está deshabilitado;
-- no existe conexión con Agrolucha operacional;
+- la homologación del valor de almacén con Profit continúa pendiente;
 - la credencial externa no permite acknowledgements ni modificaciones.
 
 Consulte también la [colección Postman](../../postman/FBOS_Agrolucha_Profit_Plus_v1.postman_collection.json) y el [OpenAPI](../../openapi/agrolucha-profit-plus-v1.yaml).
