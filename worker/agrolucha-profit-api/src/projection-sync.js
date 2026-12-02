@@ -4,7 +4,7 @@ import { sha256 } from "./http.js";
 const SOURCE_ENVIRONMENT = "agrolucha-staging";
 const TENANT = "agrolucha";
 const WORKSPACE = "flota";
-const BUDGET_EVENTS = new Set(["budget.updated", "budget.deleted", "budget.attachment_added", "budget.evidence.added"]);
+const BUDGET_EVENTS = new Set(["budget.updated", "budget.deleted", "budget.attachment_added", "budget.evidence.added", "profit_lines.updated"]);
 
 export async function synchronizeOperationalProjection(env, options = {}) {
   if (!env.AGROLUCHA_SOURCE || !env.INTEGRATION_DB) throw new Error("projection_bindings_unavailable");
@@ -68,6 +68,7 @@ export function evaluateAction(action) {
   if (!action.budget?.has_attachment && Number(action.budget?.evidence_count || 0) === 0) reasons.push("budget_evidence_missing");
   if (!positiveMoney(action.budget?.total)) reasons.push("budget_not_structured");
   if (!validRif(action.provider?.rif)) reasons.push("provider_rif_invalid");
+  if (!String(action.warehouse_code || "").trim()) reasons.push("warehouse_code_missing");
   const lines = Array.isArray(action.profit_lines) ? action.profit_lines : [];
   if (!lines.length) reasons.push("structured_lines_missing");
   for (const line of lines) {
