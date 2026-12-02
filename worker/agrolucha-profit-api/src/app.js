@@ -5,7 +5,7 @@ import { D1Repository } from "./d1-repository.js";
 import { json, problem, safeJson, sha256 } from "./http.js";
 import { serializeCsv, serializeXml } from "./serializers.js";
 
-const CONTRACT_VERSION = "1.0.0-draft";
+const CONTRACT_VERSION = "1.0.1-draft";
 const TARGET_TENANT = "agrolucha";
 const TARGET_WORKSPACE = "flota";
 

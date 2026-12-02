@@ -13,7 +13,7 @@ CF-Access-Client-Secret: <secret>
 
 ```json
 {
-  "contract_version": "1.0.0-draft",
+  "contract_version": "1.0.1-draft",
   "validation_profile": "review-v1",
   "items": [
     {
